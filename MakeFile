@@ -1,0 +1,32 @@
+CC      = gcc
+CFLAGS  = -Wall -Wextra -pedantic -g -O2
+LDFLAGS = -lncurses -lrt -pthread
+
+TARGET  = smfg
+SRCS    = main.c stages.c dashboard.c
+OBJS    = $(SRCS:.c=.o)
+
+# Default target
+.PHONY: all
+all: $(TARGET)
+
+$(TARGET): $(OBJS)
+	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+
+%.o: %.c stages.h
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+# Clean target 
+# Also attempts to unlink any leftover POSIX IPC objects in case
+# a previous run crashed before the orchestrator could clean up.
+.PHONY: clean
+clean:
+	rm -f $(OBJS) $(TARGET)
+	# Silently remove stale POSIX named objects (errors are benign)
+	-rm -f /dev/mqueue/smfg_raw  \
+	        /dev/mqueue/smfg_q1   \
+	        /dev/mqueue/smfg_q2   \
+	        /dev/mqueue/smfg_q3   \
+	        /dev/mqueue/smfg_q4
+	-rm -f /dev/shm/smfg_state
+	-rm -f /dev/shm/sem.smfg_mutex
