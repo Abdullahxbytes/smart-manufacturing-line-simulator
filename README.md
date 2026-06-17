@@ -1,4 +1,4 @@
-# Smart Manufacturing Simulator
+# Smart Manufacturing LineSimulator
 
 A concurrent, multi-process factory pipeline simulation written in C for Linux/WSL environments. This project models an automated production assembly floor using low-level kernel abstractions, POSIX Inter-Process Communication (IPC), and real-time synchronization.
 
